@@ -17,9 +17,9 @@
   --line-strong: rgba(60, 60, 67, 0.29); /* 不透明分隔 / 控件描边 */
 
   /* ── 文字层级（label 四档） ── */
-  --text: #000000; /* label */
-  --text-dim: rgba(60, 60, 67, 0.6); /* secondaryLabel */
-  --text-mute: rgba(60, 60, 67, 0.42); /* tertiaryLabel（已抬高以保证可读） */
+  --text: #192533; /* label */
+  --text-dim: #566373; /* secondaryLabel */
+  --text-mute: #657180; /* tertiaryLabel（已抬高以保证可读） */
 
   /* ── 强调色 systemBlue ── */
   --accent: #007aff;
@@ -34,7 +34,7 @@
   --warn-soft: rgba(255, 149, 0, 0.14);
   --danger: #ff3b30; /* systemRed */
   --danger-soft: rgba(255, 59, 48, 0.12);
-  --gray: #8e8e93; /* systemGray */
+  --gray: #657180; /* systemGray */
 
   /* ── 文本用语义色（Apple 无障碍深色变体，白底对比度 ≥ 4.5:1） ──
      系统色在白底上的对比度不足（绿 1.99:1、蓝 3.6:1、红 3.55:1），
@@ -93,7 +93,7 @@
   /* ── 圆角（iOS 连续圆角近似） ── */
   --r-sm: 8px;
   --r-md: 10px; /* 控件 */
-  --r-lg: 12px; /* 卡片 / 分组列表 */
+  --r-lg: 16px; /* 卡片 / 分组列表 */
   --r-xl: 22px; /* 弹层顶部 */
 
   /* ── 阴影：极轻，iOS 靠材质与描边分层 ── */
@@ -119,7 +119,7 @@
   /* ── 布局 ── */
   --header-h: 54px; /* 导航栏 44pt + 余量 */
   --tabbar-h: 58px; /* 标签栏 49pt + 安全区 */
-  --rail-w: 240px;
+  --rail-w: 208px;
   --content-max: 820px;
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
