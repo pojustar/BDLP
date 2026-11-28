@@ -1,0 +1,389 @@
+/* Shared workspace layout for Android and Windows. */
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 4px;
+  min-height: 48px;
+}
+.page-head .ph-title {
+  font-size: 26px;
+  letter-spacing: -0.025em;
+}
+.account-context {
+  max-width: 48%;
+  background: var(--panel);
+}
+.account-context-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desktop-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.card {
+  box-shadow: none;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.card-head {
+  padding: 14px 18px;
+  border-bottom: 0;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.card-head h3 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.card-head .head-note {
+  font-size: 12px;
+  line-height: 24px;
+}
+.card-body {
+  padding: 0 18px 18px;
+}
+.btn {
+  min-height: 40px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+.btn-primary {
+  background: #0669df;
+}
+.btn-primary:hover {
+  background: #005ac2;
+}
+.btn:focus-visible,
+.chip:focus-visible,
+.rail-item:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.btn:disabled {
+  opacity: 0.55;
+}
+.hint {
+  line-height: 1.6;
+}
+.kv {
+  padding-top: 9px;
+  padding-bottom: 9px;
+  gap: 12px;
+}
+.kv .v {
+  overflow-wrap: anywhere;
+}
+.console-layout > [data-section="environment"] .card-body {
+  padding-bottom: 12px;
+}
+.console-layout > [data-section="environment"] .kv {
+  padding: 6px 0;
+}
+.console-layout > [data-section="environment"] .hint {
+  font-size: 12px;
+  margin-top: 4px;
+}
+.console-layout > [data-section="route"] .stat-grid {
+  margin-bottom: 12px;
+}
+.console-layout > [data-section="task"] {
+  background: #f7faff;
+}
+.console-layout > [data-section="task"][data-attention="true"] {
+  border-color: #b9d3f5;
+}
+.settings-layout .about-card {
+  background: #f7faff;
+}
+.settings-layout .about-card .btn-row {
+  flex-wrap: wrap;
+}
+.records-layout > .card:first-child .card-head {
+  padding-bottom: 8px;
+}
+.empty {
+  min-height: 100px;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+}
+.modal {
+  border-radius: 16px 16px 0 0;
+}
+.modal-head,
+.modal-body {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+.fullpage-head,
+.fullpage-foot {
+  background: #fff;
+  backdrop-filter: none;
+}
+.route-editor .fullpage-title {
+  font-size: 15px;
+}
+.route-editor .fullpage-head .head-note {
+  font-size: 12px;
+  flex: none;
+}
+.route-editor .fullpage-foot {
+  padding: 10px 16px calc(10px + var(--safe-b));
+}
+.route-editor .fullpage-foot .btn {
+  min-height: 44px;
+}
+.route-editor .fullpage-panel .card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.route-editor .fullpage-panel .card-head {
+  padding: 10px 0;
+}
+.route-editor .fullpage-panel .card-body {
+  padding: 0 0 14px;
+}
+.route-editor .fullpage-panel .card + .card {
+  border-top: 1px solid var(--line);
+}
+.route-editor .fullpage-body .fullpage-panel {
+  gap: 0;
+  background: #fff;
+}
+.tabbar {
+  background: #fff;
+  backdrop-filter: none;
+}
+.tabbar button {
+  gap: 4px;
+  font-size: 12px;
+}
+.tabbar button[aria-current="page"] {
+  background: #edf4ff;
+}
+.tabbar button svg {
+  width: 21px;
+  height: 21px;
+}
+input,
+textarea {
+  caret-color: var(--accent);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-mute);
+  opacity: 1;
+}
+::selection {
+  background: #cee3ff;
+  color: #122c4b;
+}
+
+@media (min-width: 900px) {
+  .app-body {
+    display: grid;
+    grid-template-columns: 208px minmax(0, 1fr);
+    align-items: start;
+  }
+  .app-rail {
+    width: 208px;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    height: 100dvh;
+    position: sticky;
+    top: 0;
+    background: #fff;
+    border-right: 1px solid var(--line);
+    padding: 28px 14px 18px;
+  }
+  .rail-brand {
+    padding: 0 10px 28px;
+  }
+  .rail-brand img {
+    width: 32px;
+    height: 32px;
+  }
+  .rail-brand .brand-title {
+    font-size: 17px;
+  }
+  .rail-item {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .rail-item[aria-current="page"] {
+    background: #edf4ff;
+    color: #075ac1;
+    box-shadow: none;
+  }
+  .rail-label {
+    padding: 10px 12px 8px;
+  }
+  .rail-account {
+    padding: 14px 10px 0;
+  }
+  .app-main {
+    grid-column: 2;
+    width: 100%;
+    padding: 28px 24px 40px;
+  }
+  .view {
+    max-width: 1120px;
+    margin: 0 auto;
+    gap: 20px;
+  }
+  .app-aside {
+    grid-column: 2;
+    display: flex;
+    position: static;
+    height: auto;
+    width: auto;
+    padding: 0 24px 32px;
+    overflow: visible;
+  }
+  body:not([data-page="console"]) .app-aside {
+    display: none;
+  }
+  .modal {
+    border-radius: 16px;
+  }
+}
+@media (min-width: 1024px) {
+  .app-body {
+    grid-template-columns: 208px minmax(0, 1fr) 296px;
+  }
+  .app-aside {
+    grid-column: 3;
+    grid-row: 1;
+    position: sticky;
+    top: 0;
+    padding: 96px 20px 24px 0;
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
+  body:not([data-page="console"]) .app-main {
+    grid-column: 2 / span 2;
+  }
+  .app-aside .card-head {
+    padding: 16px;
+  }
+  .app-aside .map {
+    border-radius: 0 0 15px 15px;
+  }
+}
+@media (min-width: 1320px) {
+  .console-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .console-layout > [data-section="environment"],
+  .console-layout > [data-section="parameters"],
+  .console-layout > [data-section="preview"] {
+    grid-column: 1 / -1;
+  }
+  .console-layout > [data-section="task"][data-attention="true"] {
+    grid-column: 1 / -1;
+  }
+  .settings-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+@media (max-width: 899px) {
+  .app-main {
+    padding: 18px 16px calc(var(--tabbar-h) + var(--safe-b) + 24px);
+  }
+  .view {
+    gap: 14px;
+  }
+  .page-head .ph-title {
+    font-size: 24px;
+  }
+  .page-head {
+    gap: 10px;
+    margin-bottom: 2px;
+  }
+  .account-context {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  .card-head {
+    padding: 14px 16px 10px;
+  }
+  .card-body {
+    padding: 0 16px 16px;
+  }
+  .btn {
+    min-height: 44px;
+  }
+  .btn-row {
+    flex-wrap: wrap;
+  }
+  .btn-row > .btn {
+    flex: 1 1 auto;
+  }
+  .desktop-content {
+    gap: 14px;
+  }
+  .route-editor .fullpage-body {
+    overflow-y: auto;
+  }
+  .route-editor .fullpage-body .map-wrap {
+    height: 48dvh;
+    min-height: 240px;
+  }
+  .route-editor .fullpage-body .fullpage-panel {
+    flex: 0 0 auto;
+    overflow: visible;
+    padding: 4px 16px 12px;
+  }
+  .route-editor .fullpage-title {
+    font-size: 14px;
+  }
+  .route-editor .fullpage-head .head-note {
+    max-width: 37%;
+    overflow-wrap: anywhere;
+  }
+}
+/* Android can also run in landscape and multi-window. */
+.android .app-body {
+  display: block;
+}
+.android .app-main {
+  width: 100%;
+  padding: 18px 16px calc(var(--tabbar-h) + var(--safe-b) + 24px);
+}
+.android .console-layout,
+.android .settings-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.android .view {
+  margin: 0 auto;
+  max-width: 820px;
+}
+.android .btn,
+.android .chip {
+  min-height: 44px;
+}
+.android .app-aside {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .view,
+  .fullpage,
+  .overlay {
+    animation: none;
+  }
+}
