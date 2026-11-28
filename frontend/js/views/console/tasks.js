@@ -17,6 +17,17 @@ export function createTasks({ app, uploadCard, logPanel, goAlipay }) {
     const cfg = app.state.runConfig;
     const r = app.state.route;
     const pending = app.state.running?.pending;
+    uploadCard.dataset.attention = String(Boolean(runJob || pending));
+    const container = uploadCard.parentElement;
+    if (container) {
+      const afterRoute = container.querySelector(
+        '[data-section="route"]',
+      )?.nextSibling;
+      container.insertBefore(
+        uploadCard,
+        runJob || pending ? container.firstElementChild : afterRoute || null,
+      );
+    }
     uploadCard.innerHTML = "";
     uploadCard.append(
       h(
