@@ -54,7 +54,23 @@ function header(title) {
     h("div", { class: "ph-main" }, [
       h("h1", { class: "ph-title", text: title }),
     ]),
+    h(
+      "button",
+      {
+        class: "btn account-context",
+        "aria-label": "管理当前账号",
+        onClick: () => openAccountSwitcher(app),
+      },
+      [
+        svg("user", 18),
+        h("span", { class: "account-context-name", text: accountName() }),
+      ],
+    ),
   ]);
+}
+function accountName() {
+  const account = app.state?.account;
+  return account?.label || account?.nickname || account?.uid || "未登录";
 }
 let refreshSeq = 0;
 async function refresh() {
@@ -74,6 +90,8 @@ async function refresh() {
     app.state.account.nickname ||
     app.state.account.uid ||
     "未登录";
+  const context = document.querySelector(".account-context-name");
+  if (context) context.textContent = accountName();
   if (!android) refreshAside();
 }
 app.refresh = async () => {
@@ -87,6 +105,7 @@ function show(name) {
   if (!app.state) return;
   currentView?.destroy?.();
   app.current = name;
+  document.body.dataset.page = name;
   renderedPage = name;
   document
     .querySelectorAll("[data-page]")
