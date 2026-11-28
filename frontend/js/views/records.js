@@ -22,7 +22,7 @@ import { TrackMap } from "../map.js";
 /* 试用版由构建开关控制（正式运行未定义 → 全部为 false） */
 
 export function RecordsView(app) {
-  const root = h("div", { class: "view" });
+  const root = h("div", { class: "view records-layout" });
   const scoreCard = h("div", { class: "card" });
   const rankCard = h("div", { class: "card" });
   const listCard = h("div", { class: "card" });
