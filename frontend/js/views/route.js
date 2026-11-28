@@ -97,7 +97,7 @@ export function RouteEditor(app, { onSaved } = {}) {
     },
   });
 
-  const root = h("div", { class: "fullpage" }, [
+  const root = h("div", { class: "fullpage route-editor" }, [
     h("div", { class: "fullpage-head" }, [
       h(
         "button",
