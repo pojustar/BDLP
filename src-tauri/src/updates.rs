@@ -1,13 +1,28 @@
 use serde::Serialize;
 use std::sync::Mutex;
+const REPOSITORY: &str = "pojustar/BDLP";
+
+fn api_url(path: &str) -> String {
+    format!("https://api.github.com/repos/{REPOSITORY}{path}")
+}
+
+fn release_page() -> String {
+    format!("https://github.com/{REPOSITORY}/releases")
+}
+
 #[cfg(not(target_os = "android"))]
-const API: &str = "https://api.github.com/repos/tianya-poju/BDLP/releases/latest";
-#[cfg(not(target_os = "android"))]
-const PAGE: &str = "https://github.com/tianya-poju/BDLP/releases/latest";
-#[cfg(target_os = "android")]
-const ANDROID_API: &str = "https://api.github.com/repos/tianya-poju/BDLP/releases?per_page=20";
-#[cfg(any(target_os = "android", test))]
-const RELEASES_PAGE: &str = "https://github.com/tianya-poju/BDLP/releases";
+fn latest_page() -> String {
+    format!("{}/latest", release_page())
+}
+
+fn redirect_allowed(target: &url::Url, previous: &[url::Url]) -> bool {
+    previous.len() <= 3
+        && target.scheme() == "https"
+        && target.host_str() == Some("api.github.com")
+        && target.username().is_empty()
+        && target.password().is_none()
+        && target.port().is_none()
+}
 const LIMIT: usize = 256 * 1024;
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -84,15 +99,15 @@ fn parse(bytes: &[u8], current: &str) -> Result<Release, crate::error::ApiError>
         return Err("GitHub 返回格式异常，请稍后重试".into());
     }
     if value["draft"] == true || value["prerelease"] == true {
-        return Ok(Release::empty(current, PAGE));
+        return Ok(Release::empty(current, &latest_page()));
     }
     let tag = value["tag_name"].as_str().ok_or("GitHub 版本信息缺失")?;
     let version = semver::Version::parse(tag.strip_prefix('v').unwrap_or(tag))
         .map_err(|_| "GitHub 版本号格式异常")?;
     if !version.pre.is_empty() {
-        return Ok(Release::empty(current, PAGE));
+        return Ok(Release::empty(current, &latest_page()));
     }
-    Release::compare(current, version, PAGE.into())
+    Release::compare(current, version, latest_page())
 }
 
 #[cfg(any(target_os = "android", test))]
@@ -125,9 +140,9 @@ fn parse_android(bytes: &[u8], current: &str) -> Result<Release, crate::error::A
         .max_by(|(left, _), (right, _)| left.cmp_precedence(right));
     match latest {
         Some((version, tag)) => {
-            Release::compare(current, version, format!("{RELEASES_PAGE}/tag/{tag}"))
+            Release::compare(current, version, format!("{}/tag/{tag}", release_page()))
         }
-        None => Ok(Release::empty(current, RELEASES_PAGE)),
+        None => Ok(Release::empty(current, &release_page())),
     }
 }
 fn response_status(status: u16) -> Result<bool, crate::error::ApiError> {
@@ -157,7 +172,13 @@ async fn fetch_bytes(api: &str) -> Result<Option<Vec<u8>>, crate::error::ApiErro
     // Dedicated anonymous client: never reuse the account client's cookies or headers.
     let client = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(10))
-        .redirect(reqwest::redirect::Policy::none())
+        .redirect(reqwest::redirect::Policy::custom(|attempt| {
+            if redirect_allowed(attempt.url(), attempt.previous()) {
+                attempt.follow()
+            } else {
+                attempt.error("GitHub redirect rejected")
+            }
+        }))
         .user_agent(concat!("BDLP/", env!("CARGO_PKG_VERSION")))
         .build()
         .map_err(|_| "更新检查初始化失败")?;
@@ -183,17 +204,17 @@ async fn fetch_bytes(api: &str) -> Result<Option<Vec<u8>>, crate::error::ApiErro
 
 #[cfg(not(target_os = "android"))]
 async fn fetch(current: &str) -> Result<Release, crate::error::ApiError> {
-    match fetch_bytes(API).await? {
+    match fetch_bytes(&api_url("/releases/latest")).await? {
         Some(bytes) => parse(&bytes, current),
-        None => Ok(Release::empty(current, PAGE)),
+        None => Ok(Release::empty(current, &latest_page())),
     }
 }
 
 #[cfg(target_os = "android")]
 async fn fetch(current: &str) -> Result<Release, crate::error::ApiError> {
-    match fetch_bytes(ANDROID_API).await? {
+    match fetch_bytes(&api_url("/releases?per_page=20")).await? {
         Some(bytes) => parse_android(&bytes, current),
-        None => Ok(Release::empty(current, RELEASES_PAGE)),
+        None => Ok(Release::empty(current, &release_page())),
     }
 }
 
@@ -226,7 +247,7 @@ pub async fn update_open(checks: tauri::State<'_, Checks>) -> Result<(), crate::
         .lock()
         .map_err(|_| "更新检查状态不可用")?
         .clone()
-        .unwrap_or_else(|| RELEASES_PAGE.into());
+        .unwrap_or_else(release_page);
     crate::android::open_update_page(&url).await
 }
 
@@ -255,7 +276,7 @@ pub fn update_open() -> Result<(), crate::error::ApiError> {
         ShellExecuteW(
             std::ptr::null_mut(),
             wide("open").as_ptr(),
-            wide(PAGE).as_ptr(),
+            wide(&latest_page()).as_ptr(),
             std::ptr::null(),
             std::ptr::null(),
             1,
@@ -270,6 +291,37 @@ pub fn update_open() -> Result<(), crate::error::ApiError> {
 #[cfg(all(test, not(target_os = "android")))]
 mod tests {
     use super::*;
+    #[test]
+    fn repository_migration_only_follows_three_github_api_redirects() {
+        let old = url::Url::parse("https://api.github.com/repos/tianya-poju/BDLP/releases/latest").unwrap();
+        let target = url::Url::parse(&api_url("/releases/latest")).unwrap();
+        assert!(redirect_allowed(&target, &vec![old.clone(); 3]));
+        assert!(!redirect_allowed(&target, &vec![old.clone(); 4]));
+        for address in [
+            "http://api.github.com/repos/pojustar/BDLP",
+            "https://api.github.com.invalid/repos/pojustar/BDLP",
+            "https://github.com/pojustar/BDLP",
+            "https://user@api.github.com/repos/pojustar/BDLP",
+            "https://api.github.com:444/repos/pojustar/BDLP",
+        ] {
+            assert!(!redirect_allowed(&url::Url::parse(address).unwrap(), &[old.clone()]));
+        }
+        assert_eq!(release_page(), "https://github.com/pojustar/BDLP/releases");
+    }
+
+    #[test]
+    #[ignore]
+    fn renamed_repository_readonly() {
+        tauri::async_runtime::block_on(async {
+            let old = fetch_bytes("https://api.github.com/repos/tianya-poju/BDLP/releases/latest")
+                .await.unwrap().unwrap();
+            let canonical = fetch_bytes(&api_url("/releases/latest")).await.unwrap().unwrap();
+            let old = parse(&old, env!("CARGO_PKG_VERSION")).unwrap();
+            let canonical = parse(&canonical, env!("CARGO_PKG_VERSION")).unwrap();
+            assert_eq!(old.latest_version, canonical.latest_version);
+            assert_eq!(old.release_url, canonical.release_url);
+        });
+    }
     fn release(tag: &str) -> Vec<u8> {
         serde_json::to_vec(&serde_json::json!({"tag_name":tag,"draft":false,"prerelease":false,"html_url":"https://untrusted.invalid"})).unwrap()
     }
@@ -282,7 +334,7 @@ mod tests {
         for tag in ["v1.0.0", "1.0.0", "v0.9.9", "v1.0.0+build.2"] {
             let r = parse(&release(tag), "1.0.0").unwrap();
             assert_eq!(r.status, "current");
-            assert_eq!(r.release_url, PAGE);
+            assert_eq!(r.release_url, latest_page());
         }
         assert!(parse(&release("oops"), "1.0.0").is_err());
     }
@@ -333,12 +385,12 @@ mod tests {
             let result = parse_android(&bytes, current).unwrap();
             assert_eq!(result.status, status);
             assert_eq!(result.latest_version.as_deref(), Some("1.10.0"));
-            assert_eq!(result.release_url, format!("{RELEASES_PAGE}/tag/v1.10.0"));
+            assert_eq!(result.release_url, format!("{}/tag/v1.10.0", release_page()));
         }
         let windows_only = serde_json::to_vec(&vec![entries[1].clone(); 20]).unwrap();
         let result = parse_android(&windows_only, "1.1.2").unwrap();
         assert_eq!(result.status, "unpublished");
-        assert_eq!(result.release_url, RELEASES_PAGE);
+        assert_eq!(result.release_url, release_page());
         assert!(parse_android(b"{}", "1.1.2").is_err());
     }
 
@@ -360,7 +412,7 @@ mod tests {
                                 if fail {
                                     Err("timeout".into())
                                 } else {
-                                    Ok(Release::empty("1.1.2", PAGE))
+                                    Ok(Release::empty("1.1.3", &latest_page()))
                                 }
                             })
                             .await
@@ -371,7 +423,7 @@ mod tests {
                 }
                 assert_eq!(calls.load(std::sync::atomic::Ordering::SeqCst), 1);
                 assert!(state
-                    .coalesce(|| async { Ok(Release::empty("1.1.2", PAGE)) })
+                    .coalesce(|| async { Ok(Release::empty("1.1.3", &latest_page())) })
                     .await
                     .is_ok());
             }
@@ -418,7 +470,7 @@ mod tests {
         let response = reqwest::Client::new();
         let bytes = tauri::async_runtime::block_on(async {
             response
-                .get(API)
+                .get(api_url("/releases/latest"))
                 .header("User-Agent", "BDLP-release-verification")
                 .send()
                 .await
