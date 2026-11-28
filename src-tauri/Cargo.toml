@@ -1,6 +1,6 @@
 [package]
 name = "lepao-poju"
-version = "1.1.2"
+version = "1.1.3"
 description = "不道乐跑桌面版"
 authors = ["Lepao Poju"]
 edition = "2021"
