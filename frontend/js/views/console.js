@@ -15,7 +15,7 @@ import { createLogPanel } from "../components.js";
 
 /** 图例项：色点 + 名称（色值来自 tokens，与图表同源） */
 export function ConsoleView(app) {
-  const root = h("div", { class: "view" });
+  const root = h("div", { class: "view console-layout" });
   // ═══ 环境（学校 + 跑区合并为一张卡，减少卡片层级） ═══
   const envCard = h("div", { class: "card" });
   const envHeadNote = h("span", { class: "head-note", text: "" });
@@ -63,16 +63,27 @@ export function ConsoleView(app) {
   const { renderParams } = parameters;
   const tasks = createTasks({ app, uploadCard, logPanel, goAlipay });
   const { renderUpload } = tasks;
+  for (const [card, section] of [
+    [envCard, "environment"],
+    [routeCard, "route"],
+    [uploadCard, "task"],
+    [requirementCard, "requirements"],
+    [faceCard, "photos"],
+    [paramCard, "parameters"],
+    [previewCard, "preview"],
+  ]) {
+    if (card) card.dataset.section = section;
+  }
   root.append(
     ...[
       envCard,
+      routeCard,
+      globalThis.LEPAO_TRIAL ? null : uploadCard,
       requirementCard,
       compatCard,
-      routeCard,
       faceCard,
       paramCard,
       previewCard,
-      globalThis.LEPAO_TRIAL ? null : uploadCard,
     ].filter(Boolean),
   );
 
