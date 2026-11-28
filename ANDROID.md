@@ -1,10 +1,10 @@
 # 不道乐跑 Android 版
 
-Android 1.1.2 包名为 `com.poju.budaolepao`，适用 Android 8.0 及以上的 ARM64 设备。发布包的内部版本代码为 `1001005`，可覆盖安装同签名的 1.1.3、1.1.4 测试包并保留本地数据。后续发布应递增 Android 的 `versionCode`。早期使用 `cn.lepaopoju.android` 包名的版本可并存，从该版本迁移时需重新登录。
+Android 1.1.3 包名为 `com.poju.budaolepao`，适用 Android 8.0 及以上的 ARM64 设备。发布包的内部版本代码为 `1001006`，可覆盖安装同签名的 1.1.2 正式版及 1.1.3、1.1.4 测试包并保留本地数据。后续发布应递增 Android 的 `versionCode`。早期使用 `cn.lepaopoju.android` 包名的版本可并存，从该版本迁移时需重新登录。
 
 ## 安装和使用
 
-把 `BDLP-1.1.2-android-arm64.apk` 传到手机后打开。控制台可选择学校和跑区，设置页可添加或切换账号。「设置 → 关于」可检查更新并前往 GitHub 下载新版。
+把 `BDLP-1.1.3-android-arm64.apk` 传到手机后打开。控制台可选择学校和跑区，设置页可添加或切换账号。「设置 → 关于」可检查更新并前往 GitHub 下载新版。
 
 QQ 登录时，用另一台设备扫描授权页的二维码并在 QQ 中确认。打开路线编辑或历史轨迹时，地图通过高德 JS API 联网加载。
 
