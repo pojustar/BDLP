@@ -9,7 +9,7 @@ import { openAccountSwitcher, refreshSchoolTable } from "../components.js";
 /* 试用版由构建开关控制（正式运行未定义 → 全部为 false） */
 
 export function SettingsView(app) {
-  const root = h("div", { class: "view" });
+  const root = h("div", { class: "view settings-layout" });
   let aboutUpdates = null;
   render();
 
@@ -267,6 +267,7 @@ export function SettingsView(app) {
         ]),
       ]),
     );
+    root.insertBefore(root.querySelector(".about-card"), root.children[1]);
   }
 
   function kv(k, v) {
